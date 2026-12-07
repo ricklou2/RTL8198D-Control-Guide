@@ -1,6 +1,6 @@
 # RTL8198D Command Reference (BPI-RT2 BSP / diagshell)
 
-> A command dictionary for the switch control plane: 38 modules, 2890 command lines.
+> A command dictionary for diagshell: 38 modules, 2890 command lines. Kernel-side char device and procfs nodes are covered separately in `fs-reference.md`.
 > The first half explains how these commands reach the hardware; the second half is a per-module lookup.
 
 ## 1. Which stack are you on?
@@ -3467,37 +3467,7 @@ PBO: burst output / optical power parameters (PON domain).
 | 73 | <code>swpbo clear counter swpbo</code> | 执行 swpbo clear counter swpbo |
 | 74 | <code>swpbo dump config memory</code> | 执行 swpbo dump config memory |
 
-## 9. File-system interfaces
-
-diagshell is the human entry point; the kernel also exposes proc nodes and a char device. They are not duplicates: proc is better for polling from scripts, `/dev/rtcore` is diagshell's private channel.
-
-| Path | Type | Owner | Purpose |
-|---|---|---|---|
-| `/dev/rtcore` | char device, major 200 | `sdk/system/linux/rtcore/rtcore_drv.c` | ioctl channel used by every diagshell command |
-| `/proc/eth_nic`, `/proc/eth_nic1`, `/proc/eth_nic2` | proc dirs (GMAC0/1/2) | `nicDriver/re8686_rtl9607c.c` | per-GMAC NIC statistics, registers, debug items; file names come from `rtk_ni_proc_table` |
-| `/proc/igmp/dump/*` | read-only proc files | `igmpHookModule/rtk_igmp_proc.c` | IGMP membership and device config dumps (`devConfig` first) |
-| `/proc/igmp/ctrl/*` | writable proc files | same | IGMP behaviour control |
-| `/proc/rg`, `/proc/rg2` | proc dirs | `romeDriver/rtk_rg_*RomeDriver.c` | RG engine L3/NAT/PPPoE tables and counters |
-| `/proc/phy_recovery/stop_recovery` | proc file | `dal/rtl9607c/dal_rtl9607c_switch.c` | write 1 to stop automatic PHY recovery |
-| `/proc/ca_rtk/*` | proc dir | `dal/ca8277b/dal_ca8277b_ca_rtk.c` | CA-series debug/packet injection; absent on RTL8198D without a CA solution |
-
-```sh
-cat /proc/igmp/dump/devConfig
-ls /proc/eth_nic
-ls /proc/igmp/dump /proc/igmp/ctrl
-```
-
-Config layer:
-
-| Path | Purpose |
-|---|---|
-| `/etc/scfg.txt` | factory switch config, copied to `/var/config/` at boot by `create_scfg_txt.sh` |
-| `/var/config/scfg.txt` | runtime config; not overwritten when `/var/config/scfg.lock` exists |
-| `/var/config/serdes/` | SerDes parameter text, guarded by `serdes.lock` |
-
-Editing `scfg.txt` is the persistent path; diagshell commands are runtime debugging. Do not mix the two while troubleshooting.
-
-## 10. Dangerous commands
+## 9. Dangerous commands
 
 | Command | Effect |
 |---|---|
@@ -3510,7 +3480,7 @@ Editing `scfg.txt` is the persistent path; diagshell commands are runtime debugg
 | `mib reset counter global` | zeroes all counters; dump first |
 | `switch set system-init ...` | replays init config over the running state |
 
-## 11. Difference from RTL9617C
+## 10. Difference from RTL9617C
 
 | | RTL9617C (Taurus) | RTL8198D (BPI BSP) |
 |---|---|---|
@@ -3520,7 +3490,7 @@ Editing `scfg.txt` is the persistent path; diagshell commands are runtime debugg
 
 RTL9617C is "file as interface"; RTL8198D BSP is "shell as interface".
 
-## 12. Quick reference
+## 11. Quick reference
 
 | Goal | Command |
 |---|---|
@@ -3551,7 +3521,7 @@ RTL9617C is "file as interface"; RTL8198D BSP is "shell as interface".
 | read PHY from debug plane | `debug get phy 1 0` |
 | stop PHY recovery | `echo 1 > /proc/phy_recovery/stop_recovery` |
 
-## 13. Known limits
+## 12. Known limits
 
 - Semantics come from `.cli` definitions and `dal_rtl9607c_*` implementations, **not from a per-command regression on BPI-RT2 hardware**; ranges (VID limit, queue count, table depth) vary by chip and firmware build.
 - PON modules (`epon`, `gpon`, `ponmac`, `pbo`) are listed for completeness; OMCI/timing are out of scope.

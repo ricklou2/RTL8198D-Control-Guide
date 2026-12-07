@@ -35,17 +35,18 @@ diagshell 命令
 |---|---|
 | 模块 | 38（`port`、`switch`、`vlan`、`svlan`、`l2`、`acl`、`classf`、`qos`、`flowctrl`、`debug`、`rg` 等） |
 | 命令行 | 2890 |
-| 命令参考正文 | 3604 行 / 语 |
+| shell 命令正文 | 3564 行 / 语 |
+| fs 接口正文 | 245 行 / 语 |
 | 文件系统节点 | `/dev/rtcore`、`/proc/eth_nic*`、`/proc/igmp/*`、`/proc/rg`、`/proc/phy_recovery` |
 
 ## 目录
 
 ```
 README.md / README.zh-Hans.md / README.zh-Hant.md
-docs/en/overview.md          docs/en/command-reference.md
-docs/zh-Hans/overview.md     docs/zh-Hans/command-reference.md
-docs/zh-Hant/overview.md     docs/zh-Hant/command-reference.md
-tools/gen_command_reference.py   从 .cli 复现本文命令表的脚本
+docs/{en,zh-Hans,zh-Hant}/overview.md            控制面总览：三条通路、能力对照
+docs/{en,zh-Hans,zh-Hant}/diagshell-reference.md shell 命令字典：38 模块、2890 条
+docs/{en,zh-Hans,zh-Hant}/fs-reference.md        /dev/rtcore 与 procfs 逐文件详解
+tools/gen_command_reference.py                   从 .cli 复现命令表
 ```
 
 ## 快速上手

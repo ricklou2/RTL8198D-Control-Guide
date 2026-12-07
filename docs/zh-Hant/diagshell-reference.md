@@ -1,6 +1,6 @@
 # RTL8198D 命令參考（BPI-RT2 BSP / diagshell）
 
-> 本文是交換機控制面的**命令字典**：38 個模組、2890 條原始命令逐條列出，核心模組附示例。
+> 本文是 diagshell 的**命令字典**：38 個模組、2890 條原始命令逐條列出，核心模組附示例。核心側的字元裝置與 procfs 節點另見 `fs-reference.md`。
 > 前半部分講清楚"這些命令是怎麼落到硬體上的"，後半部分按模組查。
 
 ## 1. 先搞清楚你面對的是哪套棧
@@ -3494,47 +3494,7 @@ PBO：PON 突發輸出/光功率引數。屬於 PON 域。
 | 73 | <code>swpbo clear counter swpbo</code> | 執行 swpbo clear counter swpbo |
 | 74 | <code>swpbo dump config memory</code> | 執行 swpbo dump config memory |
 
-## 9. 檔案系統介面（fs 層）
-
-diagshell 是"人用的入口"，核心還直接暴露了一層 `proc` 節點和一張字元裝置。兩者不是重複：`proc` 更適合指令碼輪詢/採集，`/dev/rtcore` 是 diagshell 自己的私有通道。
-
-| 路徑 | 型別 | 歸屬 | 能做什麼 |
-|---|---|---|---|
-| `/dev/rtcore` | 字元裝置，主裝置號 200 | `sdk/system/linux/rtcore/rtcore_drv.c` | ioctl 通道，diagshell 的每條命令最終都從這裡下發到 SDK |
-| `/proc/eth_nic`、`/proc/eth_nic1`、`/proc/eth_nic2` | proc 目錄（GMAC0/1/2） | `nicDriver/re8686_rtl9607c.c` | 每個 GMAC 的 NIC 統計、暫存器、除錯項，具體檔名由 `rtk_ni_proc_table` 決定 |
-| `/proc/igmp/dump/*` | proc 檔案（只讀） | `igmpHookModule/rtk_igmp_proc.c` | IGMP 組成員、裝置配置的轉儲，首個檔案是 `devConfig` |
-| `/proc/igmp/ctrl/*` | proc 檔案（可寫） | 同上 | IGMP 行為控制 |
-| `/proc/rg`、`/proc/rg2` | proc 目錄 | `romeDriver/rtk_rg_*RomeDriver.c` | RG 轉發引擎的 L3/NAT/PPPoE 表項與統計 |
-| `/proc/phy_recovery/stop_recovery` | proc 檔案 | `dal/rtl9607c/dal_rtl9607c_switch.c` | 寫 1 停止 PHY 自動恢復流程，除錯鏈路抖動時用 |
-| `/proc/ca_rtk/*` | proc 目錄 | `dal/ca8277b/dal_ca8277b_ca_rtk.c` | CA 系列晶片的除錯/發包入口；RTL8198D 不用 CA 方案時不會出現 |
-
-讀的例子：
-
-```sh
-cat /proc/igmp/dump/devConfig        # IGMP 裝置配置快照
-cat /proc/eth_nic/statistics         # GMAC0 統計（檔名隨表定義）
-```
-
-寫之前先確認節點存在：
-
-```sh
-ls /proc/igmp/dump /proc/igmp/ctrl
-ls /proc/eth_nic
-```
-
-`/proc/eth_nic*` 裡每個檔案的名字來自 `rtk_ni_proc_table[]`，不同 BSP 版本會增刪，所以這裡不逐條列檔名，**以實機 `ls` 結果為準**。
-
-配置檔案這一層還有 `scfg`：
-
-| 路徑 | 作用 |
-|---|---|
-| `/etc/scfg.txt` | 出廠預設交換機配置文字，啟動時由 `create_scfg_txt.sh` 拷到 `/var/config/` |
-| `/var/config/scfg.txt` | 執行態配置；`/var/config/scfg.lock` 存在時啟動指令碼不覆蓋它 |
-| `/var/config/serdes/` | SerDes 引數文字，同理有 `serdes.lock` |
-
-改 `scfg.txt` 是"持久化"的正路；只敲 diagshell 命令屬於"執行態除錯"。兩者不要混著排查問題，否則重啟後現象會變。
-
-## 10. 危險命令清單
+## 9. 危險命令清單
 
 這些命令會直接改硬體狀態或清表，執行前先確認在維護視窗：
 
@@ -3551,7 +3511,7 @@ ls /proc/eth_nic
 | `switch set system-init ...` | 重放初始化配置，可能覆蓋當前執行態 |
 | `debug set register dump enable` | 開啟暫存器讀寫日誌，高頻列印會拖慢系統 |
 
-## 11. 和 RTL9617C 那套的區別
+## 10. 和 RTL9617C 那套的區別
 
 9617C 的私有能力掛在 `debugfs`（36 個節點，六段式：路徑與許可權、硬體表規模、子命令、鍵取值、示例、坑）。8198D 的 BSP 走的是另一條路：
 
@@ -3564,7 +3524,7 @@ ls /proc/eth_nic
 
 一句話：**9617C 是"檔案即介面"，8198D BSP 是"shell 即介面"。** 不要把 9617C 的 `echo` 用法搬到 8198D，也不要把 diagshell 命令搬到 OpenWrt 官方韌體。
 
-## 12. 速查表
+## 11. 速查表
 
 | 目的 | 命令 |
 |---|---|
@@ -3596,7 +3556,7 @@ ls /proc/eth_nic
 | 讀 PHY（除錯口） | `debug get phy 1 0` |
 | 鏈路抖動時停 PHY 恢復 | `echo 1 > /proc/phy_recovery/stop_recovery` |
 
-## 13. 已知邊界
+## 12. 已知邊界
 
 - 命令語義來自 `.cli` 定義與 `dal_rtl9607c_*` 實現，**沒有在 BPI-RT2 實機上逐條迴歸**；引數範圍（VID 上限、佇列數、表項深度）隨晶片型號與韌體配置變化，以 `?`/`help` 回顯與實測為準。
 - PON 組（`epon`、`gpon`、`ponmac`、`pbo`）屬於光介面域，本文只列命令，不展開時序與 OMCI。

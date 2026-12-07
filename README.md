@@ -35,16 +35,18 @@ Board init: `drivers/soc/realtek/board_rtl8198d.c`. Platform DAL: `sdk/src/dal/r
 |---|---|
 | Modules | 38 |
 | Command lines | 2890 |
-| Reference body | 3559 lines per language |
+| diagshell body | 3529 lines per language |
+| fs body | 233 lines per language |
 | FS nodes | `/dev/rtcore`, `/proc/eth_nic*`, `/proc/igmp/*`, `/proc/rg`, `/proc/phy_recovery` |
 
 ## Layout
 
 ```
 README.md / README.zh-Hans.md / README.zh-Hant.md
-docs/{en,zh-Hans,zh-Hant}/overview.md
-docs/{en,zh-Hans,zh-Hant}/command-reference.md
-tools/gen_command_reference.py   regenerates the tables from .cli
+docs/{en,zh-Hans,zh-Hant}/overview.md             control-plane overview
+docs/{en,zh-Hans,zh-Hant}/diagshell-reference.md  shell command dictionary (38 modules, 2890 commands)
+docs/{en,zh-Hans,zh-Hant}/fs-reference.md         /dev/rtcore and procfs, file by file
+tools/gen_command_reference.py                    regenerates command tables from .cli
 ```
 
 ## Quick start

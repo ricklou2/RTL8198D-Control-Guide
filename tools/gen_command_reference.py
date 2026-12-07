@@ -361,6 +361,6 @@ def assemble(lang):
     return front + "\n".join(body) + "\n" + back
 
 for lang in ("zh-Hans", "en"):
-    path = os.path.join(OUT, lang, "command-reference.md")
+    path = os.path.join(OUT, lang, "diagshell-reference.md")
     open(path, "w", encoding="utf-8").write(assemble(lang))
     print(lang, len(open(path, encoding="utf-8").read().splitlines()))
