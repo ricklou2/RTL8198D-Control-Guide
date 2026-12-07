@@ -1,0 +1,7 @@
+*.bak
+*.tmp
+.DS_Store
+
+# generator sources
+docs/*/_front.md
+docs/*/_back.md
